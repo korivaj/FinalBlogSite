@@ -24,4 +24,5 @@ class Comments(db.Model):
 class Users(db.Model):
     UserID = db.Column(db.Integer, primary_key=True)
     Username = db.Column(db.String(32),nullable=False)
+    Password = db.Column(db.String(32),nullable=False)
     Discription = db.Column(db.Text,nullable=False)

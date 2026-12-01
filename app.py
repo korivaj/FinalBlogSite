@@ -1,14 +1,14 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, render_template_string, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from model import db ,admin, Blogs, Comments, Users
 from flask_admin.contrib.sqla import ModelView
-from flask_login import LoginManager
+import flask_login
 from dotenv import load_dotenv
 import os
 
 # Create our Flask app object
 app = Flask(__name__)
-login_manager = LoginManager()
+login_manager = flask_login.LoginManager()
 
 # Configure the flask app instance
 CONFIG_TYPE = os.getenv('CONFIG_TYPE', default='config.DevelopmentConfig')
@@ -22,6 +22,51 @@ admin.init_app(app)
 admin.add_view(ModelView(Blogs, db.session, category="Posts"))
 admin.add_view(ModelView(Comments, db.session, category="Comments"))
 admin.add_view(ModelView(Users, db.session, category="Users"))
+
+
+# Placeholder Loging test
+
+class User(flask_login.UserMixin):
+    def __init__(self, email, password):
+        self.id = email
+        self.password = password
+
+users = {"leafstorm": User("leafstorm", "secret")}
+
+@login_manager.user_loader
+def user_loader(id):
+    return users.get(id)
+
+
+@app.route("/login", methods=['GET', 'POST'])
+def login():
+    if request.method == "POST":
+        user = users.get(request.form["email"])
+        if user is None or user.password != request.form["password"]:
+            return redirect(url_for("login"))        
+        flask_login.login_user(user)
+        return redirect(url_for("protected"))
+    return """<form method=post>
+          Email: <input name="email"><br>
+          Password: <input name="password" type=password><br>
+          <button>Log In</button>
+        </form>"""
+
+@app.route("/protected")
+@flask_login.login_required
+def protected():
+    return render_template_string(
+        "Logged in as: {{ user.id }}",
+        user=flask_login.current_user
+    )
+
+@app.route("/logout")
+def logout():
+    flask_login.logout_user()
+    return "Logged out"
+
+
+
 
 
 
