@@ -1,5 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
+from flask_login import UserMixin
 
 db = SQLAlchemy()
 
@@ -21,8 +22,8 @@ class Comments(db.Model):
     Poster = db.Column(db.Integer, db.ForeignKey('users.UserID'), nullable=False)
     Blog = db.Column(db.Integer, db.ForeignKey('blogs.BlogID'), nullable=False)
 
-class Users(db.Model):
+class Users(db.Model, UserMixin):
     UserID = db.Column(db.Integer, primary_key=True)
-    Username = db.Column(db.String(32),nullable=False)
-    Password = db.Column(db.String(32),nullable=False)
-    Discription = db.Column(db.Text,nullable=False)
+    id = db.Column(db.String(80), unique=True,nullable=False)
+    Password = db.Column(db.String(256),nullable=False)
+    Discription = db.Column(db.Text,nullable=True)

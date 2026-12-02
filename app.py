@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from model import db ,admin, Blogs, Comments, Users
 from flask_admin.contrib.sqla import ModelView
 import flask_login
+from werkzeug.security import check_password_hash, generate_password_hash
 from dotenv import load_dotenv
 import os
 
@@ -13,6 +14,8 @@ login_manager = flask_login.LoginManager()
 # Configure the flask app instance
 CONFIG_TYPE = os.getenv('CONFIG_TYPE', default='config.DevelopmentConfig')
 app.config.from_object(CONFIG_TYPE)
+app.config["REMEMBER_COOKIE_SAMESITE"] = "strict"
+app.config["SESSION_COOKIE_SAMESITE"] = "strict"
 
 # Create an instance of SQLAlchemy as our db object
 db.init_app(app)
@@ -26,28 +29,22 @@ admin.add_view(ModelView(Users, db.session, category="Users"))
 
 # Placeholder Loging test
 
-class User(flask_login.UserMixin):
-    def __init__(self, email, password):
-        self.id = email
-        self.password = password
-
-users = {"leafstorm": User("leafstorm", "secret")}
-
 @login_manager.user_loader
 def user_loader(id):
-    return users.get(id)
+    return Users.query.filter_by(id = id).first()
 
 
 @app.route("/login", methods=['GET', 'POST'])
 def login():
     if request.method == "POST":
-        user = users.get(request.form["email"])
-        if user is None or user.password != request.form["password"]:
+        user = Users.query.filter_by(id = request.form["uname"]).first()
+        password = request.form["password"]
+        if user is None or not check_password_hash(user.password,password):
             return redirect(url_for("login"))        
         flask_login.login_user(user)
         return redirect(url_for("protected"))
     return """<form method=post>
-          Email: <input name="email"><br>
+          Username: <input name="uname"><br>
           Password: <input name="password" type=password><br>
           <button>Log In</button>
         </form>"""
@@ -66,7 +63,26 @@ def logout():
     return "Logged out"
 
 
-
+@app.route("/regester", methods=['GET', 'POST'])
+def regester():
+    if request.method == "POST":
+        uname = request.form["uname"]
+        password = generate_password_hash(request.form["password"])
+        newUser = Users(
+            id = uname, # type: ignore
+            Password = password, # type: ignore
+        )
+        db.session.add(newUser)
+        db.session.commit()
+        
+        flask_login.login_user(newUser)
+        return redirect(url_for("protected"))
+        
+    return """<form method=post>
+          Username: <input name="uname"><br>
+          Password: <input name="password" type=password><br>
+          <button>Regester</button>
+        </form>"""
 
 
 
