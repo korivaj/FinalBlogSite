@@ -22,21 +22,25 @@
       data-bs-toggle="dropdown"
       aria-expanded="false"
     >
-      Bands
+      Blogs
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a class="dropdown-item" href="{{url_for('view_by_band')}}">View All</a>
+        <a class="dropdown-item" href="{{url_for('viewBlogs')}}">View All</a>
       </li>
       <li>
         <hr class="dropdown-divider" />
       </li>
       <li>
-        <a class="dropdown-item" href="{{url_for('add_band')}}">Add a Band</a>
+        <a class="dropdown-item" href="{{url_for('newPost')}}">New Post</a>
       </li>
     </ul>
   </li>
-  <li class="nav-item dropdown">
+
+
+  <li class="na
+  v-item dropdown">
+    {% if user %}
     <a
       class="nav-link dropdown-toggle"
       href="#"
@@ -44,28 +48,31 @@
       data-bs-toggle="dropdown"
       aria-expanded="false"
     >
-      Albums
+    {{user}}
     </a>
+
+
+        
+    
+
     <ul class="dropdown-menu">
       <li>
-        <a class="dropdown-item" href="{{url_for('view_by_album')}}"
-          >View all Albums</a
-        >
+        {% if user == "Admin" %}
+          <a class="dropdown-item" href="{{url_for('admin.index')}}">Admin Panel</a>
+        {%endif%}
       </li>
-        <hr class="dropdown-divider" />
+
       <li>
-        <a class="dropdown-item" href="{{url_for('add_album')}}"
-          >Add an Album</a
-        >
-      </li>
-      <li>
-        <a class="dropdown-item" href="{{url_for('add_albumship')}}"
-          >Add an Albumship</a
+        <a class="dropdown-item" href="{{url_for('logout')}}">Logout</a
         >
       </li>
     </ul>
-  </li>
-  <li class="nav-item dropdown">
+
+
+
+    {%else%}
+
+    <li class="nav-item dropdown">
     <a
       class="nav-link dropdown-toggle"
       href="#"
@@ -73,22 +80,23 @@
       data-bs-toggle="dropdown"
       aria-expanded="false"
     >
-      Members
+      Account
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a class="dropdown-item" href="{{url_for('add_member')}}"
-          >Add a Member</a
+        <a class="dropdown-item" href="{{url_for('login')}}">Login</a
         >
       </li>
       <li>
-        <a class="dropdown-item" href="{{url_for('add_membership')}}"
-          >Add a Membership</a
-        >
+        <a class="dropdown-item" href="{{url_for('regester')}}">Regerster</a>
       </li>
     </ul>
   </li>
-  <li class="nav-item">
-    <a href="{{url_for('admin.index')}}" class="nav-link">Admin</a>
+
+    {%endif%}
+
+
+
   </li>
+
 </ul>

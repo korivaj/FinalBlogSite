@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %} {{super()}} - {{blog.Title}} {% endblock %}
+{% block content %}
+<section>
+    <div class="container my-5" style="text-align: center;">
+            <h1 class="text-body-emphasis">{{ blog.Title }}</h1>
+            <p><strong>{{ blog.Poster }}</strong></p>
+            <p class="col-lg-8 mx-auto fs-5 text-muted">
+
+            <p> {{ blog.Content }}</p>
+
+            <form method="post">
+                <textarea name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
+                <br>
+                <button type="submit">Add Comment</button>
+            </form>
+
+            <br>
+            
+            {%for comment in comments%}    
+                {{comment.Poster}}: {{comment.Content}}
+                <br>
+            {%endfor%}
+        
+        
+        </div>
+</section>
+{% endblock %}

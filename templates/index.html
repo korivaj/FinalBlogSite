@@ -14,16 +14,16 @@
     <p class="lead mb-4">Welcome to BlogSite</p>
     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
       
-      {# <a href="{{url_for('view_by_band')}}">
+      <a href="{{url_for('viewBlogs')}}">
         <button type="button" class="btn btn-primary btn-lg px-4 gap-3">
-          View Bands
-        </button></a
-      >
-      <a href="{{url_for('add_band')}}">
+          View Blogs
+        </button></a>
+        {% if user %}
+      <a href="{{url_for('newPost')}}">
         <button type="button" class="btn btn-outline-secondary btn-lg px-4">
-          Add New Band
-        </button></a 
-      > #}
+          New Post
+        </button></a>
+        {% endif %}
     </div>
   </div>
 </div>

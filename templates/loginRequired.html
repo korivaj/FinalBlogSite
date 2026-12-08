@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %} {{super()}} - Login Requried {% endblock %}
+{% block content %}
+
+<h2 style="text-align: center">Sorry, you need to be logged in to do that</h2>
+
+<div style="text-align:center;">
+    <a href="{{url_for('login')}}">
+        <button type="button" class="btn btn-primary btn-lg px-4 gap-3">
+          Login
+        </button></a>
+    
+        <br>
+
+        <a href="{{url_for('regester')}}">
+        <button type="button" class="btn btn-primary btn-lg px-4 gap-3">
+          Regester
+        </button></a>
+</div>
+{% endblock %}

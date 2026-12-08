@@ -9,6 +9,7 @@ admin = Admin()
 
 class Blogs(db.Model):
     BlogID = db.Column(db.Integer, primary_key=True)
+    Title = db.Column(db.String(80),nullable=False)
     Content = db.Column(db.Text, nullable=False)
     TimeStamp = db.Column(db.DateTime)
     Poster = db.Column(db.Integer, db.ForeignKey('users.UserID'), nullable=False)

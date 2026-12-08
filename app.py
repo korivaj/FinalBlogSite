@@ -5,6 +5,7 @@ from flask_admin.contrib.sqla import ModelView
 import flask_login
 from werkzeug.security import check_password_hash, generate_password_hash
 from dotenv import load_dotenv
+from datetime import datetime
 import os
 
 # Create our Flask app object
@@ -33,21 +34,26 @@ admin.add_view(ModelView(Users, db.session, category="Users"))
 def user_loader(id):
     return Users.query.filter_by(id = id).first()
 
-
 @app.route("/login", methods=['GET', 'POST'])
 def login():
     if request.method == "POST":
         user = Users.query.filter_by(id = request.form["uname"]).first()
         password = request.form["password"]
-        if user is None or not check_password_hash(user.password,password):
+        if user is None or not check_password_hash(user.Password,password):
             return redirect(url_for("login"))        
         flask_login.login_user(user)
-        return redirect(url_for("protected"))
+        return redirect("/")
     return """<form method=post>
           Username: <input name="uname"><br>
           Password: <input name="password" type=password><br>
           <button>Log In</button>
         </form>"""
+
+@app.route("/loginRequired")
+@login_manager.unauthorized_handler
+def loginRequired():
+    return render_template("loginRequired.html")
+
 
 @app.route("/protected")
 @flask_login.login_required
@@ -60,7 +66,7 @@ def protected():
 @app.route("/logout")
 def logout():
     flask_login.logout_user()
-    return "Logged out"
+    return redirect("/")
 
 
 @app.route("/regester", methods=['GET', 'POST'])
@@ -76,7 +82,7 @@ def regester():
         db.session.commit()
         
         flask_login.login_user(newUser)
-        return redirect(url_for("protected"))
+        return redirect("/")
         
     return """<form method=post>
           Username: <input name="uname"><br>
@@ -96,42 +102,54 @@ def regester():
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    try:   
+        return render_template('index.html',user = flask_login.current_user.id)
+    except AttributeError:
+        return render_template('index.html')
+    
 
 
 
-'''
-@app.route('/bands/view')
-def view_by_band():
-    bands = Bands.query.all()
-    memberships = Memberships.query.all()
-    albumships = Albumships.query.all()
-    albums = Albums.query.all()
-    return render_template('display_by_band.html', bands=bands, memberships=memberships,albumships=albumships, albums=albums)
+@app.route('/blog/view')
+def viewBlogs():
+    blogs = Blogs.query.all()
+
+    return render_template('viewBlogs.html', blogs=blogs)
 
 
-@app.route('/bands/view/<int:id>')
-def view_band(id):
-    band = Bands.query.get_or_404(id)
-    bands = Bands.query.all()
-    albumships = Albumships.query.all()
-    albums = Albums.query.all()
-    return render_template('view_band.html', band=band,bands=bands,albumships=albumships, albums=albums)
-
-
-@app.route('/bands/add', methods=['GET', 'POST'])
-def add_band():
-    if request.method == 'POST':
-        new_band = Bands(
-            BandName=request.form['bandname'],  # type: ignore
-            FormedYear=request.form['formedyear'],  # type: ignore
-            HomeLocation=request.form['homelocation']  # type: ignore
+@app.route('/blog/view/<int:id>', methods=['GET', 'POST'])
+def viewBlog(id):
+    if request.method == "POST":
+        newComment = Comments(
+            Content = request.form["Comment"],  # type: ignore
+            TimeStamp = datetime.now(), # type: ignore
+            Poster = flask_login.current_user.id, # type: ignore
+            Blog = id # type: ignore
         )
-        db.session.add(new_band)
+        db.session.add(newComment)
+        db.session.commit()
+        return redirect(request.url)
+    
+    blog = Blogs.query.filter_by(BlogID = id).first()
+    comments = Comments.query.filter_by(Blog = id).all()
+    return render_template('viewBlogID.html',blog = blog, comments = comments, user = flask_login.current_user.id)
+
+
+@app.route('/newPost', methods=['GET', 'POST'])
+@flask_login.login_required
+def newPost():
+    if request.method == 'POST':
+        newPost = Blogs(
+            Title = request.form['Title'], # type: ignore
+            Content = request.form['Content'], # type: ignore
+            Poster = flask_login.current_user.id, # type: ignore
+            TimeStamp = datetime.now() # type: ignore
+        )
+        db.session.add(newPost)
         db.session.commit()
         return redirect(url_for('index'))
-    return render_template('add_band.html')
-
+    return render_template('newPost.html')
+'''
 
 @app.route('/members/add', methods=['GET', 'POST'])
 def add_member():

@@ -1,0 +1,12 @@
+{% extends "base.html" %} {% block title %} {{super()}} - Bands {% endblock %}
+{% block content %}
+<h2>Blogs</h2>
+{% if blogs|length < 1 %} <p>No posts yet, be the first!</p>
+    {% else %} {% for blog in blogs %}
+    <section>
+        <h3>
+            <a href="{{url_for('viewBlog', id=blog.BlogID)}}">{{ blog.Title }} ({{ blog.Poster }})</a>
+        </h3>
+        <p> {{ blog.Content }}</p>
+
+    {% endfor %} {% endif %} {% endblock %}
