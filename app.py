@@ -91,6 +91,15 @@ def regester():
         </form>"""
 
 
+@app.context_processor
+def userContext():
+    try:
+        return dict(
+            user = flask_login.current_user.id
+        )
+    except AttributeError:
+        return dict()
+
 
 
 # ==========================
@@ -103,7 +112,7 @@ def regester():
 @app.route('/')
 def index():
     try:   
-        return render_template('index.html',user = flask_login.current_user.id)
+        return render_template('index.html')
     except AttributeError:
         return render_template('index.html')
     
@@ -132,7 +141,7 @@ def viewBlog(id):
     
     blog = Blogs.query.filter_by(BlogID = id).first()
     comments = Comments.query.filter_by(Blog = id).all()
-    return render_template('viewBlogID.html',blog = blog, comments = comments, user = flask_login.current_user.id)
+    return render_template('viewBlogID.html',blog = blog, comments = comments)
 
 
 @app.route('/newPost', methods=['GET', 'POST'])

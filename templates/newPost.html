@@ -3,8 +3,14 @@
 {% block content %}
 <h2>Add Band</h2>
 <form method="post" id="bandForm">
-    <label>Title:</label><input type="text" name="Title"><br>
-    <label>Post content:</label><textarea type="text" name="Content" ></textarea><br>
-    <button type="submit">Save</button>
+    <div style="text-align: center;">
+        <label>Title:</label>
+        <br>
+        <input type="text" name="Title" placeholder="Post Title" style="text-align: center;"><br>
+        <label>Post content:</label>
+        <br>
+        <textarea type="text" name="Content" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea><br>
+        <button type="submit">Post</button>
+    </div>
 </form>
 {% endblock %}

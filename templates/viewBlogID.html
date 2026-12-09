@@ -4,19 +4,20 @@
 <section>
     <div class="container my-5" style="text-align: center;">
             <h1 class="text-body-emphasis">{{ blog.Title }}</h1>
-            <p><strong>{{ blog.Poster }}</strong></p>
+            <p><strong>By: {{ blog.Poster }}</strong></p>
             <p class="col-lg-8 mx-auto fs-5 text-muted">
 
-            <p> {{ blog.Content }}</p>
-
+            <p style="background-color: white;"> {{ blog.Content }}</p>
+            {%if user %}
             <form method="post">
                 <textarea name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
                 <br>
                 <button type="submit">Add Comment</button>
             </form>
-
+            {%endif%}
             <br>
             
+            <p><strong>Comments:</p></strong>
             {%for comment in comments%}    
                 {{comment.Poster}}: {{comment.Content}}
                 <br>
