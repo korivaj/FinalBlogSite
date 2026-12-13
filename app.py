@@ -1,4 +1,4 @@
-from flask import Flask, render_template, render_template_string, request, redirect, url_for
+from flask import Flask, render_template, render_template_string, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from model import db ,admin, Blogs, Comments, Users
 from flask_admin.contrib.sqla import ModelView
@@ -43,11 +43,7 @@ def login():
             return redirect(url_for("login"))        
         flask_login.login_user(user)
         return redirect("/")
-    return """<form method=post>
-          Username: <input name="uname"><br>
-          Password: <input name="password" type=password><br>
-          <button>Log In</button>
-        </form>"""
+    return render_template("login.html")
 
 @app.route("/loginRequired")
 @login_manager.unauthorized_handler
@@ -69,8 +65,8 @@ def logout():
     return redirect("/")
 
 
-@app.route("/regester", methods=['GET', 'POST'])
-def regester():
+@app.route("/register", methods=['GET', 'POST'])
+def register():
     if request.method == "POST":
         uname = request.form["uname"]
         password = generate_password_hash(request.form["password"])
@@ -84,11 +80,7 @@ def regester():
         flask_login.login_user(newUser)
         return redirect("/")
         
-    return """<form method=post>
-          Username: <input name="uname"><br>
-          Password: <input name="password" type=password><br>
-          <button>Regester</button>
-        </form>"""
+    return render_template("register.html")
 
 
 @app.context_processor
@@ -160,21 +152,6 @@ def newPost():
     return render_template('newPost.html')
 '''
 
-@app.route('/members/add', methods=['GET', 'POST'])
-def add_member():
-    bands = Bands.query.all()  # Students see querying with relationships
-    if request.method == 'POST':
-        new_member = Members(
-            MemberName=request.form.get('membername'),  # type: ignore
-            MainPosition=request.form.get('mainposition')  # type: ignore
-            # BandID=request.form['bandid']  # type: ignore
-        )
-        db.session.add(new_member)
-        db.session.commit()
-        return redirect(url_for('index'))
-    return render_template('add_member.html', bands=bands)
-
-
 
 @app.route('/memberships/edit/<int:id>', methods=['GET', 'POST'])
 def edit_membership(membership_id):
@@ -194,16 +171,28 @@ def edit_membership(membership_id):
     return render_template('edit_membership.html', membership=membership, bands=bands,
     members=members)
 
-
-@app.route('/memberships/delete/<int:id>')
-def delete_membership(id):
-    membership = Memberships.query.get_or_404(id)
-    db.session.delete(membership)
+'''
+@app.route('/blog/deleteComment/<int:id>')
+def delete_comments(id):
+    comment = Comments.query.get_or_404(id)
+    blog = comment.Blog
+    db.session.delete(comment)
     db.session.commit()
     # flash('Membership removed', 'success')
-    return redirect(url_for('view_by_band'))
+    return redirect('/blog/view/'+ str(blog))
 
-'''
+@app.route('/blog/deletePost/<int:id>')
+def delete_post(id):
+    blog = Blogs.query.get_or_404(id)
+    comments = blog.Comments
+    print(comments)
+
+    for comment in comments:
+        db.session.delete(comment)
+    db.session.delete(blog)
+    db.session.commit()
+    # flash('Membership removed', 'success')
+    return redirect('/blog/view')
 
 # Create DB and tables if they don't exist
 with app.app_context():

@@ -5,12 +5,17 @@
     <div class="container my-5" style="text-align: center;">
             <h1 class="text-body-emphasis">{{ blog.Title }}</h1>
             <p><strong>By: {{ blog.Poster }}</strong></p>
+
+            {%if blog.Poster == user%}
+            <button>Edit Post</button> <form action="/blog/deletePost/{{blog.BlogID}}"><button type="submit">Delete Post</button></form>
+            {%endif%}
+
             <p class="col-lg-8 mx-auto fs-5 text-muted">
 
-            <p style="background-color: white;"> {{ blog.Content }}</p>
+            <p> {{ blog.Content }}</p>
             {%if user %}
             <form method="post">
-                <textarea name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
+                <textarea  autofocus id="commentBox" name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
                 <br>
                 <button type="submit">Add Comment</button>
             </form>
@@ -19,11 +24,22 @@
             
             <p><strong>Comments:</p></strong>
             {%for comment in comments%}    
-                {{comment.Poster}}: {{comment.Content}}
+                {{comment.Poster}}: {{comment.Content}} {%if comment.Poster == user%} <button>Edit</button> <form action="/blog/deleteComment/{{comment.CommentID}}"><button type="submit">Delete</button></form> {%endif%}
                 <br>
             {%endfor%}
         
         
         </div>
 </section>
+
+<script>const textarea = document.getElementById('commentBox');
+
+  textarea.addEventListener('keydown', function (event) {
+    // Submit on Enter, but allow Shift+Enter for new lines
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault(); // Prevents adding a newline
+      this.form.requestSubmit(); // Triggers native validation and submit listeners
+    }
+  });</script>
+
 {% endblock %}
