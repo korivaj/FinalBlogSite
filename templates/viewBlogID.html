@@ -37,7 +37,7 @@
             {%if user %}
             <form method="post">
               <br>
-                <textarea  autofocus id="commentBox" name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
+                <textarea class="editBox" autofocus id="commentBox" name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
                 <br>
                 <button type="submit">Add Comment</button>
             </form>
@@ -48,9 +48,13 @@
             <div style="display: inline-block; text-align: center;">
                 <p style="white-space: pre-line;"> {{comment.Poster}}: {%if comment.Poster == user%} 
                     <form id="editComment{{comment.CommentID}}" action="/blog/editComment/{{comment.CommentID}}" method="post" hidden>
-                      <input id="updatedContent{{comment.CommentID}}" name="updatedContent" type="text" value="{{comment.Content}}" >
+                      <div>
+                        <textarea class="editBox" style="resize: none; field-sizing: content; width: 100%; min-height: 5rem; text-align: center; " id="updatedContent{{comment.CommentID}}" name="updatedContent" type="text" >{{comment.Content}}</textarea>
+                      </div>
                       <br>
-                      <button type="submit">Submit</button>
+                      <div>
+                        <button type="submit">Submit</button>
+                      </div>
                     </form>
             </div>
                     <p style="white-space: pre-line;" id="Comment{{comment.CommentID}}"> {{comment.Content}}</p>
@@ -97,16 +101,19 @@
       inputBox.setSelectionRange(-1, -1);
   }
 
+  const enterBoxes = document.getElementsByClassName('editBox');
 
-  const textarea = document.getElementById('commentBox');
-
-  textarea.addEventListener('keydown', function (event) {
+  for (const box of enterBoxes){
+    box.addEventListener('keydown', function (event) {
     // Submit on Enter, but allow Shift+Enter for new lines
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault(); // Prevents adding a newline
       this.form.requestSubmit(); // Triggers native validation and submit listeners
     }
   });
+
+  }
+  
 </script>
 
 {% endblock %}

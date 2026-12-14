@@ -7,6 +7,6 @@
         <h3>
             <a href="{{url_for('viewBlog', id=blog.BlogID)}}">{{ blog.Title }} ({{ blog.Poster }})</a>
         </h3>
-        <p> {{ blog.Content }}</p>
+        <p style="white-space: pre-line;"> {{ blog.Content }}</p>
 
     {% endfor %} {% endif %} {% endblock %}
