@@ -92,15 +92,6 @@ def userContext():
     except AttributeError:
         return dict()
 
-
-
-# ==========================
-# ROUTES
-# ==========================
-
-# Home page view
-
-
 @app.route('/')
 def index():
     try:   
@@ -108,8 +99,6 @@ def index():
     except AttributeError:
         return render_template('index.html')
     
-
-
 
 @app.route('/blog/view')
 def viewBlogs():
@@ -161,9 +150,6 @@ def edit_comment(id):
     comment.Content = content
     db.session.commit()
     return redirect('/blog/view/'+ str(blog))
-
-
-
 
 
 @app.route('/blog/deleteComment/<int:id>')
