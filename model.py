@@ -14,7 +14,7 @@ class Blogs(db.Model):
     TimeStamp = db.Column(db.DateTime)
     Poster = db.Column(db.Integer, db.ForeignKey('users.UserID'), nullable=False)
     Comments = db.relationship("Comments", backref="blog",lazy=True)
-    
+    Edited = db.Column(db.Boolean)
 
 class Comments(db.Model):
     CommentID = db.Column(db.Integer, primary_key=True)
@@ -22,9 +22,9 @@ class Comments(db.Model):
     TimeStamp = db.Column(db.DateTime)
     Poster = db.Column(db.Integer, db.ForeignKey('users.UserID'), nullable=False)
     Blog = db.Column(db.Integer, db.ForeignKey('blogs.BlogID'), nullable=False)
+    Edited = db.Column(db.Boolean)
 
 class Users(db.Model, UserMixin):
     UserID = db.Column(db.Integer, primary_key=True)
     id = db.Column(db.String(80), unique=True,nullable=False)
     Password = db.Column(db.String(256),nullable=False)
-    Discription = db.Column(db.Text,nullable=True)

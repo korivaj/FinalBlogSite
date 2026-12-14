@@ -23,9 +23,9 @@ db.init_app(app)
 login_manager.init_app(app)
 
 admin.init_app(app)
-admin.add_view(ModelView(Blogs, db.session, category="Posts"))
-admin.add_view(ModelView(Comments, db.session, category="Comments"))
-admin.add_view(ModelView(Users, db.session, category="Users"))
+admin.add_view(ModelView(Blogs, db.session))
+admin.add_view(ModelView(Comments, db.session))
+admin.add_view(ModelView(Users, db.session))
 
 
 # Placeholder Loging test
@@ -150,28 +150,22 @@ def newPost():
         db.session.commit()
         return redirect(url_for('index'))
     return render_template('newPost.html')
-'''
+
+@app.route('/blog/editComment/<int:id>', methods = ['POST'])
+def edit_comment(id):
+    comment = Comments.query.get_or_404(id)
+    blog = comment.Blog
+    content = request.form.get("updatedContent")
+    if content == "":
+        return redirect("/blog/deleteComment/" + str(id))
+    comment.Content = content
+    db.session.commit()
+    return redirect('/blog/view/'+ str(blog))
 
 
-@app.route('/memberships/edit/<int:id>', methods=['GET', 'POST'])
-def edit_membership(membership_id):
-    membership = Memberships.query.get_or_404(membership_id)
-    bands = Bands.query.all()
-    members = Members.query.all()
-    if request.method == 'POST':
-        membership.MembershipID = request.form.get('membership_id')
-        membership.BandID = request.form.get('bandid')
-        membership.MemberID = request.form.get('memberid')
-        membership.Role = request.form.get('role')
-        membership.StartYear = request.form.get('startyear') or None
-        membership.EndYear = request.form.get('endyear') or None
-        db.session.commit()
-        # flash('Membership updated', 'success')
-        return redirect(url_for('view_by_band'))
-    return render_template('edit_membership.html', membership=membership, bands=bands,
-    members=members)
 
-'''
+
+
 @app.route('/blog/deleteComment/<int:id>')
 def delete_comments(id):
     comment = Comments.query.get_or_404(id)

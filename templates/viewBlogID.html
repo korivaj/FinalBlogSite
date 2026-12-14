@@ -12,7 +12,7 @@
 
             <p class="col-lg-8 mx-auto fs-5 text-muted">
 
-            <p> {{ blog.Content }}</p>
+            <p style="white-space: pre-line;" > {{ blog.Content }}</p>
             {%if user %}
             <form method="post">
                 <textarea  autofocus id="commentBox" name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
@@ -24,7 +24,21 @@
             
             <p><strong>Comments:</p></strong>
             {%for comment in comments%}    
-                {{comment.Poster}}: {{comment.Content}} {%if comment.Poster == user%} <button>Edit</button> <form action="/blog/deleteComment/{{comment.CommentID}}"><button type="submit">Delete</button></form> {%endif%}
+              <div style="display: flex; flex-flow: row; justify-content: center; gap: 5px"> 
+                <p style="white-space: pre-line;"> {{comment.Poster}}: {%if comment.Poster == user%} 
+                    <form id="editComment{{comment.CommentID}}" action="/blog/editComment/{{comment.CommentID}}" method="post" hidden>
+                      <input id="updatedContent{{comment.CommentID}}" name="updatedContent" type="text" value="{{comment.Content}}" >
+                      <button type="submit">Submit</button>
+                    </form>
+                    <p style="white-space: pre-line;" id="Comment{{comment.CommentID}}"> {{comment.Content}}</p>
+                    
+                  </p> 
+                  
+                  <button id="editButton{{comment.CommentID}}" type="button" onclick="editComment('{{comment.CommentID}}')">Edit</button> 
+                  
+                  <form action="/blog/deleteComment/{{comment.CommentID}}"><button type="submit">Delete</button></form> 
+                  {%else%} {{comment.Content}} {%endif%} 
+                </div>
                 <br>
             {%endfor%}
         
@@ -32,7 +46,24 @@
         </div>
 </section>
 
-<script>const textarea = document.getElementById('commentBox');
+<script>
+
+    function editComment(id){
+      const comment = document.getElementById("Comment" + id.toString());
+      const input = document.getElementById("editComment" + id.toString());
+      const editButton = document.getElementById("editButton" + id.toString());
+      const inputBox = document.getElementById("updatedContent" + id.toString())
+      // const submitButton = document.getElementById()
+
+      editButton.toggleAttribute("hidden");
+      comment.toggleAttribute("hidden");
+      input.toggleAttribute('hidden');
+      inputBox.focus()
+      inputBox.setSelectionRange(-1, -1);
+  }
+
+
+  const textarea = document.getElementById('commentBox');
 
   textarea.addEventListener('keydown', function (event) {
     // Submit on Enter, but allow Shift+Enter for new lines
@@ -40,6 +71,7 @@
       event.preventDefault(); // Prevents adding a newline
       this.form.requestSubmit(); // Triggers native validation and submit listeners
     }
-  });</script>
+  });
+</script>
 
 {% endblock %}
