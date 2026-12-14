@@ -140,6 +140,16 @@ def newPost():
         return redirect(url_for('index'))
     return render_template('newPost.html')
 
+@app.route('/blog/editBlog/<int:id>', methods = ['POST'])
+def edit_blog(id):
+    blog = Blogs.query.get_or_404(id)
+    content = request.form.get("updatedContent")
+    if content == "":
+        return redirect("/blog/deleteBlog/" + str(id))
+    blog.Content = content
+    db.session.commit()
+    return redirect('/blog/view/'+ str(blog.BlogID))
+
 @app.route('/blog/editComment/<int:id>', methods = ['POST'])
 def edit_comment(id):
     comment = Comments.query.get_or_404(id)
@@ -150,7 +160,6 @@ def edit_comment(id):
     comment.Content = content
     db.session.commit()
     return redirect('/blog/view/'+ str(blog))
-
 
 @app.route('/blog/deleteComment/<int:id>')
 def delete_comments(id):

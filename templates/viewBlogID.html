@@ -7,12 +7,28 @@
             <p><strong>By: {{ blog.Poster }}</strong></p>
 
             {%if blog.Poster == user%}
-            <button>Edit Post</button> <form action="/blog/deletePost/{{blog.BlogID}}"><button type="submit">Delete Post</button></form>
+            
+            <form id="editBlog{{blog.BlogID}}" action="/blog/editBlog/{{blog.BlogID}}" method="post" hidden>
+              <div>
+                <textarea id="updatedBlogContent{{blog.BlogID}}" name="updatedContent" type="text" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; ">{{blog.Content}}</textarea>
+              </div>        
+              
+              <div>
+                <button type="submit">Submit</button>
+              </div>
+                    </form>
+                    <p style="white-space: pre-line;" id="Blog{{blog.BlogID}}"> {{blog.Content}}</p>
+                    
+
+            <button id="editPost{{blog.BlogID}}" type="button" onclick="editBlog('{{blog.BlogID}}')">Edit Post</button> 
+
+            <form action="/blog/deletePost/{{blog.BlogID}}"><button type="submit">Delete Post</button></form>
+            <br>
             {%endif%}
 
-            <p class="col-lg-8 mx-auto fs-5 text-muted">
 
-            <p style="white-space: pre-line;" > {{ blog.Content }}</p>
+
+
             {%if user %}
             <form method="post">
                 <textarea  autofocus id="commentBox" name="Comment" placeholder="Add Comment" style="resize: none; field-sizing: content; width: 75%; min-height: 5rem; text-align: center; "></textarea>
@@ -23,13 +39,15 @@
             <br>
             
             <p><strong>Comments:</p></strong>
-            {%for comment in comments%}    
-              <div style="display: flex; flex-flow: row; justify-content: center; gap: 5px"> 
+            {%for comment in comments%}
+            <div style="display: inline-block; text-align: center;">
                 <p style="white-space: pre-line;"> {{comment.Poster}}: {%if comment.Poster == user%} 
                     <form id="editComment{{comment.CommentID}}" action="/blog/editComment/{{comment.CommentID}}" method="post" hidden>
                       <input id="updatedContent{{comment.CommentID}}" name="updatedContent" type="text" value="{{comment.Content}}" >
+                      <br>
                       <button type="submit">Submit</button>
                     </form>
+            </div>
                     <p style="white-space: pre-line;" id="Comment{{comment.CommentID}}"> {{comment.Content}}</p>
                     
                   </p> 
@@ -38,7 +56,6 @@
                   
                   <form action="/blog/deleteComment/{{comment.CommentID}}"><button type="submit">Delete</button></form> 
                   {%else%} {{comment.Content}} {%endif%} 
-                </div>
                 <br>
             {%endfor%}
         
@@ -47,6 +64,19 @@
 </section>
 
 <script>
+
+    function editBlog(id){
+      const blog = document.getElementById("Blog" + id.toString());
+      const input = document.getElementById("editBlog" + id.toString());
+      const editButton = document.getElementById("editPost" + id.toString());
+      const inputBox = document.getElementById("updatedBlogContent" + id.toString())
+
+      editButton.toggleAttribute("hidden");
+      blog.toggleAttribute("hidden");
+      input.toggleAttribute('hidden');
+      inputBox.focus()
+      inputBox.setSelectionRange(-1, -1);
+  }
 
     function editComment(id){
       const comment = document.getElementById("Comment" + id.toString());
